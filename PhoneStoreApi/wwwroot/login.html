@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Đăng nhập - PhoneStore</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav>
+      <span>PhoneStore</span>
+      <div>
+        <a href="index.html">Trang chủ</a>
+        <a href="register.html">Đăng ký</a>
+      </div>
+    </nav>
+
+    <div class="container">
+      <h2>Đăng nhập</h2>
+      <form id="loginForm">
+        <label>Tên đăng nhập</label>
+        <input type="text" id="username" required />
+        <label>Mật khẩu</label>
+        <input type="password" id="password" required />
+        <button type="submit">Đăng nhập</button>
+        <p class="error" id="msg"></p>
+      </form>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+      const form = document.getElementById("loginForm");
+      const msg = document.getElementById("msg");
+
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const username = form.username.value.trim();
+        const password = form.password.value;
+        try {
+          const data = await login(username, password);
+          // Đăng nhập thành công → chuyển tới trang sản phẩm
+          location.href = "products.html";
+        } catch (err) {
+          msg.className = "error";
+          msg.textContent = err.message;
+        }
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>PhoneStore Demo</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav>
+      <span>PhoneStore</span>
+      <div id="nav-links">
+        <a href="products.html">Sản phẩm</a>
+        <a href="cart.html">Giỏ hàng</a>
+        <a href="login.html" id="login-link">Đăng nhập</a>
+        <a href="#" id="logout-link" style="display: none">Đăng xuất</a>
+      </div>
+    </nav>
+
+    <div class="container">
+      <h1>Chào mừng đến PhoneStore</h1>
+      <p>Con cặc ba mày</p>
+      <p id="welcome-msg"></p>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+      // Kiểm tra trạng thái login
+      const token = getToken();
+      const navLogin = document.getElementById("login-link");
+      const navLogout = document.getElementById("logout-link");
+      const welcome = document.getElementById("welcome-msg");
+
+      if (token) {
+        const username = localStorage.getItem("username");
+        const role = localStorage.getItem("role");
+        navLogin.style.display = "none";
+        navLogout.style.display = "inline";
+        welcome.textContent = `Bạn đăng nhập với tên: ${username} (vai trò: ${role})`;
+        navLogout.onclick = logout;
+        // Nếu admin → hiển thị link admin
+        if (role === "Admin") {
+          const adminLink = document.createElement("a");
+          adminLink.href = "admin.html";
+          adminLink.textContent = "Quản trị";
+          document.getElementById("nav-links").appendChild(adminLink);
+        }
+      } else {
+        navLogin.style.display = "inline";
+        navLogout.style.display = "none";
+      }
+    </script>
+  </body>
+</html>

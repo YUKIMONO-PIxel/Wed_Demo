@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Sản phẩm - PhoneStore</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav>
+      <span>PhoneStore</span>
+      <div id="nav-links">
+        <a href="index.html">Home</a>
+        <a href="cart.html">Giỏ hàng</a>
+        <a href="#" id="logout-link">Đăng xuất</a>
+      </div>
+    </nav>
+
+    <div class="container">
+      <h2>Danh sách sản phẩm</h2>
+      <div id="product-list"></div>
+      <p class="error" id="msg"></p>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+      // Kiểm tra người dùng đã đăng nhập chưa
+      if (!getToken()) {
+        location.href = "login.html";
+      }
+
+      const logoutLink = document.getElementById("logout-link");
+      logoutLink.onclick = logout;
+
+      const listDiv = document.getElementById("product-list");
+      const msg = document.getElementById("msg");
+
+      async function loadProducts() {
+        try {
+          const products = await getProducts();
+          listDiv.innerHTML = "";
+          products.forEach((p) => {
+            const card = document.createElement("div");
+            card.className = "product-card";
+            card.style.border = "1px solid #ddd";
+            card.style.padding = "10px";
+            card.style.marginBottom = "10px";
+            card.innerHTML = `
+                    <h3>${p.name}</h3>
+                    <p>${p.description || ""}</p>
+                    <p><strong>Giá: $${p.price}</strong></p>
+                    ${p.imageUrl ? `<img src="${p.imageUrl}" alt="${p.name}" style="max-width:150px;">` : ""}
+                    <button data-id="${p.id}">Thêm vào giỏ</button>
+                `;
+            listDiv.appendChild(card);
+          });
+
+          // Gắn sự kiện cho các nút “Thêm vào giỏ”
+          document.querySelectorAll("button[data-id]").forEach((btn) => {
+            btn.onclick = async () => {
+              const pid = parseInt(btn.dataset.id);
+              try {
+                await addToCart(pid, 1);
+                alert("Thêm thành công!");
+              } catch (e) {
+                alert("Lỗi: " + e.message);
+              }
+            };
+          });
+        } catch (e) {
+          msg.textContent = "Không tải được sản phẩm: " + e.message;
+        }
+      }
+
+      loadProducts();
+    </script>
+  </body>
+</html>

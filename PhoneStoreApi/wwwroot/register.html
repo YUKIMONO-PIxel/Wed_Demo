@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Đăng ký - PhoneStore</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav>
+      <span>PhoneStore</span>
+      <div>
+        <a href="index.html">Trang chủ</a>
+        <a href="login.html">Đăng nhập</a>
+      </div>
+    </nav>
+
+    <div class="container">
+      <h2>Đăng ký tài khoản</h2>
+      <form id="registerForm">
+        <label>Tên đăng nhập</label>
+        <input type="text" id="username" required minlength="3" />
+        <label>Mật khẩu</label>
+        <input type="password" id="password" required minlength="6" />
+        <button type="submit">Đăng ký</button>
+        <p class="error" id="msg"></p>
+      </form>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+      const form = document.getElementById("registerForm");
+      const msg = document.getElementById("msg");
+
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const username = form.username.value.trim();
+        const password = form.password.value;
+        try {
+          await register(username, password);
+          msg.className = "success";
+          msg.textContent = "Đăng ký thành công! Đang chuyển tới Đăng nhập...";
+          setTimeout(() => (location.href = "login.html"), 1500);
+        } catch (err) {
+          msg.className = "error";
+          msg.textContent = err.message;
+        }
+      };
+    </script>
+  </body>
+</html>

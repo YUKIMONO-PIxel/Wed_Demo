@@ -1,0 +1,29 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "PhoneStoreApi", "PhoneStoreApi", "{5038985A-D9A4-E55F-0EEB-0B705EAC49FE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhoneStore", "PhoneStoreApi\PhoneStore.csproj", "{7482C450-3F12-23CC-ECEA-F36437F0D4AD}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7482C450-3F12-23CC-ECEA-F36437F0D4AD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7482C450-3F12-23CC-ECEA-F36437F0D4AD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7482C450-3F12-23CC-ECEA-F36437F0D4AD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7482C450-3F12-23CC-ECEA-F36437F0D4AD}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{7482C450-3F12-23CC-ECEA-F36437F0D4AD} = {5038985A-D9A4-E55F-0EEB-0B705EAC49FE}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {70A430C9-2324-4C48-AACF-CE93A0576855}
+	EndGlobalSection
+EndGlobal

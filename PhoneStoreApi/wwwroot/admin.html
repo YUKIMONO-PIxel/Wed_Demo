@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin Panel - PhoneStore</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav>
+      <span>PhoneStore (Admin)</span>
+      <div>
+        <a href="products.html">Sản phẩm (user)</a>
+        <a href="#" id="logout-link">Đăng xuất</a>
+      </div>
+    </nav>
+
+    <div class="container">
+      <h2>Quản trị viên</h2>
+
+      <section>
+        <h3>Danh sách người dùng</h3>
+        <button id="refresh-users">Làm mới</button>
+        <table class="table" id="users-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Username</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section>
+        <h3>Thêm sản phẩm</h3>
+        <form id="add-product-form">
+          <label>Tên</label>
+          <input type="text" id="p-name" required />
+          <label>Mô tả</label>
+          <input type="text" id="p-desc" />
+          <label>Giá</label>
+          <input type="number" step="0.01" id="p-price" required />
+          <label>Image URL (optional)</label>
+          <input type="url" id="p-img" />
+          <button type="submit">Thêm</button>
+          <p class="error" id="add-msg"></p>
+        </form>
+      </section>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+      if (!getToken()) location.href = "login.html";
+      if (localStorage.getItem("role") !== "Admin") {
+        alert("Bạn không có quyền admin!");
+        location.href = "index.html";
+      }
+      document.getElementById("logout-link").onclick = logout;
+
+      // ----- USER LIST -----
+      const usersTableBody = document.querySelector("#users-table tbody");
+      const refreshBtn = document.getElementById("refresh-users");
+
+      async function loadUsers() {
+        try {
+          const res = await fetch(`${API_URL}/admin/users`, {
+            headers: authHeader(),
+          });
+          const users = await handleResponse(res);
+          usersTableBody.innerHTML = "";
+          users.forEach((u) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td>${u.id}</td><td>${u.username}</td><td>${u.role}</td>`;
+            usersTableBody.appendChild(tr);
+          });
+        } catch (e) {
+          alert("Lỗi tải người dùng: " + e.message);
+        }
+      }
+
+      refreshBtn.onclick = loadUsers;
+      loadUsers();
+
+      // ----- ADD PRODUCT -----
+      const addForm = document.getElementById("add-product-form");
+      const addMsg = document.getElementById("add-msg");
+
+      addForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const dto = {
+          name: document.getElementById("p-name").value.trim(),
+          description: document.getElementById("p-desc").value.trim(),
+          price: parseFloat(document.getElementById("p-price").value),
+          imageUrl: document.getElementById("p-img").value.trim() || null,
+        };
+        try {
+          const res = await fetch(`${API_URL}/products`, {
+            method: "POST",
+            headers: { ...authHeader(), "Content-Type": "application/json" },
+            body: JSON.stringify(dto),
+          });
+          await handleResponse(res);
+          addMsg.className = "success";
+          addMsg.textContent = "Thêm sản phẩm thành công!";
+          addForm.reset();
+        } catch (err) {
+          addMsg.className = "error";
+          addMsg.textContent = err.message;
+        }
+      };
+    </script>
+  </body>
+</html>

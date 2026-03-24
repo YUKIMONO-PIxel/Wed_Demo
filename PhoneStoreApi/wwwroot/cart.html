@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Giỏ hàng - PhoneStore</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav>
+      <span>PhoneStore</span>
+      <div id="nav-links">
+        <a href="products.html">Sản phẩm</a>
+        <a href="#" id="logout-link">Đăng xuất</a>
+      </div>
+    </nav>
+
+    <div class="container">
+      <h2>Giỏ hàng của bạn</h2>
+      <div id="cart-content"></div>
+      <button id="checkout-btn">Thanh toán</button>
+      <p class="error" id="msg"></p>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+      if (!getToken()) location.href = "login.html";
+      document.getElementById("logout-link").onclick = logout;
+
+      const cartDiv = document.getElementById("cart-content");
+      const msg = document.getElementById("msg");
+      const checkoutBtn = document.getElementById("checkout-btn");
+
+      async function loadCart() {
+        try {
+          const cart = await getCart();
+          if (cart.items.length === 0) {
+            cartDiv.innerHTML = "<p>Giỏ hàng rỗng.</p>";
+            checkoutBtn.disabled = true;
+            return;
+          }
+
+          cartDiv.innerHTML = "";
+          cart.items.forEach((item) => {
+            const div = document.createElement("div");
+            div.className = "cart-item";
+            div.innerHTML = `
+                    <span>${item.productName} (x${item.quantity}) - $${item.unitPrice}</span>
+                    <span>Thành tiền: $${item.subTotal}</span>
+                    <button data-id="${item.id}">Xóa</button>
+                `;
+            cartDiv.appendChild(div);
+          });
+
+          // Xóa từng mục
+          cartDiv.querySelectorAll("button[data-id]").forEach((b) => {
+            b.onclick = async () => {
+              const id = parseInt(b.dataset.id);
+              try {
+                await fetch(`${API_URL}/cart/${id}`, {
+                  method: "DELETE",
+                  headers: authHeader(),
+                }).then((r) => {
+                  if (!r.ok)
+                    return r.text().then((t) => {
+                      throw new Error(t);
+                    });
+                });
+                loadCart(); // reload
+              } catch (e) {
+                alert("Xóa lỗi: " + e.message);
+              }
+            };
+          });
+
+          checkoutBtn.disabled = false;
+        } catch (e) {
+          msg.textContent = e.message;
+        }
+      }
+
+      checkoutBtn.onclick = async () => {
+        try {
+          const order = await checkout();
+          alert(`Đặt hàng thành công! Mã đơn: ${order.id}`);
+          // Xóa giỏ hàng hiển thị lại
+          loadCart();
+        } catch (e) {
+          alert("Thanh toán lỗi: " + e.message);
+        }
+      };
+
+      loadCart();
+    </script>
+  </body>
+</html>
